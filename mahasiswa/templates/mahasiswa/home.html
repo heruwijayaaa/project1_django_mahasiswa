@@ -1,0 +1,170 @@
+{% extends 'mahasiswa/base.html' %}
+
+{% block title %}Home - Dashboard Akademik{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center p-3 shadow-lg glass-card border-magenta">
+            <div class="card-body">
+                <div class="mb-3">
+                    <i class="fas fa-user-graduate fa-3x text-primary"></i>
+                </div>
+                <h5 class="card-title text-white">Mahasiswa</h5>
+                <h2 class="text-primary fw-bold">{{ total_mahasiswa }}</h2>
+                <a href="{% url 'input_mahasiswa' %}" class="btn btn-outline-primary mt-2">
+                    <i class="fas fa-edit"></i> Kelola
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3 shadow-lg glass-card border-teal">
+            <div class="card-body">
+                <div class="mb-3">
+                    <i class="fas fa-chalkboard-teacher fa-3x text-success"></i>
+                </div>
+                <h5 class="card-title text-white">Dosen</h5>
+                <h2 class="text-success fw-bold">{{ total_dosen }}</h2>
+                <a href="{% url 'input_dosen' %}" class="btn btn-outline-success mt-2">
+                    <i class="fas fa-edit"></i> Kelola
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3 shadow-lg glass-card border-yellow">
+            <div class="card-body">
+                <div class="mb-3">
+                    <i class="fas fa-book fa-3x text-warning"></i>
+                </div>
+                <h5 class="card-title text-white">Matakuliah</h5>
+                <h2 class="text-warning fw-bold">{{ total_matakuliah }}</h2>
+                <a href="{% url 'input_matakuliah' %}" class="btn btn-outline-warning mt-2">
+                    <i class="fas fa-edit"></i> Kelola
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card p-4">
+    <h2 class="title-glow mb-4">📋 Data Mahasiswa, Matakuliah & Dosen</h2>
+    
+    {% if data_overview %}
+    <div class="table-responsive">
+        <table class="table table-striped table-hover table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>No</th>
+                    <th>Nama Mahasiswa</th>
+                    <th>NPM</th>
+                    <th>Jurusan</th>
+                    <th>Matakuliah</th>
+                    <th>Dosen Pengajar</th>
+                    <th>Total SKS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in data_overview %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><strong>{{ item.mahasiswa.nama }}</strong></td>
+                    <td>{{ item.npm }}</td>
+                    <td>{{ item.jurusan }}</td>
+                    <td>
+                        {% if item.matakuliah %}
+                            {% for mk in item.matakuliah %}
+                                <span class="badge bg-info text-dark me-1 mb-1">{{ mk.kode }} - {{ mk.nama }} ({{ mk.sks }} SKS)</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.dosen != '-' %}
+                            {{ item.dosen }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-info">{{ item.total_sks }} SKS</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        Belum ada data mahasiswa. Silakan tambahkan mahasiswa di menu <a href="{% url 'input_mahasiswa' %}">Input Mahasiswa</a>.
+    </div>
+    {% endif %}
+</div>
+
+<!-- Grafik dipindah ke bawah tabel -->
+<div class="card p-4 mb-4 mt-4">
+    <h2 class="title-glow mb-4">📊 Grafik Statistik Akademik</h2>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <canvas id="statsChart" width="400" height="200" style="max-width:70%;"></canvas>
+        <div class="btn-group-vertical">
+            <a href="{% url 'export_overview_xlsx' %}" class="btn btn-outline-light btn-sm mb-2">Export Overview XLSX</a>
+            <a href="{% url 'export_mahasiswa_xlsx' %}" class="btn btn-outline-primary btn-sm mb-2">Export Mahasiswa XLSX</a>
+            <a href="{% url 'export_dosen_xlsx' %}" class="btn btn-outline-success btn-sm mb-2">Export Dosen XLSX</a>
+            <a href="{% url 'export_matakuliah_xlsx' %}" class="btn btn-outline-warning btn-sm">Export Matakuliah XLSX</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('statsChart').getContext('2d');
+    const statsChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Mahasiswa', 'Dosen', 'Matakuliah'],
+            datasets: [{
+                label: 'Jumlah',
+                data: [{{ total_mahasiswa }}, {{ total_dosen }}, {{ total_matakuliah }}],
+                backgroundColor: [
+                    'rgba(0, 123, 255, 0.6)',
+                    'rgba(40, 167, 69, 0.6)',
+                    'rgba(255, 193, 7, 0.6)'
+                ],
+                borderColor: [
+                    'rgba(0, 123, 255, 1)',
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(255, 193, 7, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: 'white'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.2)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: 'white'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.2)'
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

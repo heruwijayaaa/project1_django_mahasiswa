@@ -18,3 +18,29 @@ class Mahasiswa(models.Model):
 
     def __str__(self):
         return f"{self.nama} ({self.npm})"
+
+
+class Dosen(models.Model):
+    """Model sederhana untuk Dosen."""
+    nama = models.CharField(max_length=100)
+    nidn = models.CharField(max_length=30, unique=True)
+    email = models.EmailField(blank=True, null=True)
+    no_hp = models.CharField(max_length=20, blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.nama} ({self.nidn})"
+
+
+class Matakuliah(models.Model):
+    """Model sederhana untuk Mata Kuliah."""
+    kode = models.CharField(max_length=20, unique=True)
+    nama = models.CharField(max_length=200)
+    sks = models.PositiveSmallIntegerField(default=3)
+    dosen = models.ForeignKey(Dosen, on_delete=models.SET_NULL, null=True, blank=True, related_name='matakuliah')
+
+    def __str__(self):
+        return f"{self.kode} - {self.nama}"
+
+
+# Relasi: Mahasiswa dapat memilih banyak Matakuliah
+Mahasiswa.add_to_class('matakuliah', models.ManyToManyField(Matakuliah, blank=True, related_name='mahasiswa'))
